@@ -12,6 +12,7 @@ interface Props {
  * サムネイル。無ければプレースホルダーを出す。
  *
  * サムネイルの有無はAPIに問い合わせず、`<img>` の読み込み失敗で判断する。
+ * 失敗はURLごとに覚える。同期でURLが変わったら、作られたサムネイルを読み直す。
  */
 export function Thumbnail({
   assetId,
@@ -19,9 +20,10 @@ export function Thumbnail({
   thumbnailUrl,
   className = 'card__image',
 }: Props): React.JSX.Element {
-  const [failed, setFailed] = useState(false)
+  const src = thumbnailUrl(assetId)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
-  if (failed) {
+  if (failedSrc === src) {
     return (
       <div
         className="card__placeholder"
@@ -35,11 +37,11 @@ export function Thumbnail({
   return (
     <img
       className={className}
-      src={thumbnailUrl(assetId)}
+      src={src}
       alt=""
       loading="lazy"
       decoding="async"
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(src)}
     />
   )
 }

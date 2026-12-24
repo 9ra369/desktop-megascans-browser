@@ -45,7 +45,12 @@ export function SetupScreen({ initialPath, onSave }: Props): React.JSX.Element {
           <button type="button" onClick={() => void choose()}>
             Choose folder
           </button>
-          <button type="button" onClick={() => void save()} disabled={path === '' || saving}>
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => void save()}
+            disabled={path === '' || saving}
+          >
             {saving ? 'Saving…' : 'Save and start'}
           </button>
         </div>

@@ -1,5 +1,6 @@
 import type { CategoryItem } from '../../shared/types'
 import { type CategoryNode, buildCategoryTree } from '../categoryTree'
+import { typeLabel } from '../typeLabels'
 
 interface Props {
   items: readonly CategoryItem[]
@@ -22,12 +23,13 @@ function Row({
     <>
       <button
         type="button"
-        className={`categories__item${active ? ' categories__item--active' : ''}`}
-        style={{ paddingLeft: `${String(8 + node.depth * 14)}px` }}
+        className={`categories__item${node.depth === 0 ? ' categories__item--root' : ''}${active ? ' categories__item--active' : ''}`}
+        style={{ paddingLeft: `${String(16 + node.depth * 12)}px` }}
         onClick={() => onSelect(active ? null : node.path)}
         aria-pressed={active}
       >
-        <span className="categories__name">{node.name}</span>
+        {/* ルートはタイプなので、グリッドの見出しと同じ表示名にする。 */}
+        <span className="categories__name">{node.depth === 0 ? typeLabel(node.name) : node.name}</span>
         <span className="categories__count">{node.count}</span>
       </button>
       {node.children.map((child) => (
@@ -43,7 +45,7 @@ export function CategoryPanel({ items, total, selected, onSelect }: Props): Reac
     <nav className="categories" aria-label="Categories">
       <button
         type="button"
-        className={`categories__item${selected === null ? ' categories__item--active' : ''}`}
+        className={`categories__item categories__item--root${selected === null ? ' categories__item--active' : ''}`}
         onClick={() => onSelect(null)}
         aria-pressed={selected === null}
       >
