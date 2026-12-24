@@ -35,4 +35,9 @@ describe('resolveAppPaths', () => {
       path.resolve(__dirname, '..', 'dist', 'main', 'preload', 'index.js'),
     )
   })
+
+  it('points at the real window icon', () => {
+    expect(paths.windowIcon).toBe(path.resolve(__dirname, '..', 'assets', 'icon.ico'))
+    expect(existsSync(paths.windowIcon)).toBe(true)
+  })
 })

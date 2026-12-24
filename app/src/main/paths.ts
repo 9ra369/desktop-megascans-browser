@@ -11,6 +11,8 @@ export interface AppPaths {
   rendererEntry: string
   /** preloadのスクリプト。 */
   preloadScript: string
+  /** ウィンドウとタスクバーのアイコン。 */
+  windowIcon: string
 }
 
 /**
@@ -28,5 +30,6 @@ export function resolveAppPaths(dirname: string): AppPaths {
     backendDir: path.join(projectRoot, 'backend'),
     rendererEntry: path.join(appDir, 'dist', 'renderer', 'index.html'),
     preloadScript: path.join(dirname, '..', 'preload', 'index.js'),
+    windowIcon: path.join(appDir, 'assets', 'icon.ico'),
   }
 }

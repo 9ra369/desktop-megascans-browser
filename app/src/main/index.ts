@@ -44,6 +44,7 @@ function createWindow(): BrowserWindow {
     backgroundColor: '#1b1b1b',
     show: false,
     title: 'Megascans Browser',
+    icon: paths.windowIcon,
     webPreferences: {
       preload: paths.preloadScript,
       contextIsolation: true,
