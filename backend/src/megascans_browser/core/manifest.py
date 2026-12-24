@@ -12,8 +12,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 #: 取り出すメタデータの版。``_DROPPED_META_KEYS`` など、同じ `{id}.json` から
-#: 取り出す内容を変えたら上げる。同期が既存のDBを作り直す目印に使う。
-META_VERSION = "3"
+#: 取り出す内容を変えたら上げる。サムネイルの作り方を変えたときも上げる。
+#: 同期が既存のDBを作り直す目印に使う。
+#: 4：サムネイルにアルファを残すようにした。
+META_VERSION = "4"
 
 #: ``META_VERSION`` を入れる ``app_meta`` のキー。
 META_VERSION_KEY = "meta_version"

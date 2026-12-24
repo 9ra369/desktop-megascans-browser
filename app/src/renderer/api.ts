@@ -69,9 +69,15 @@ export class ApiClient {
     return this.request<SyncStatus>('/sync/status')
   }
 
-  /** `<img>` から読む用のURL。ヘッダーを付けられないのでトークンをクエリに付ける。 */
-  thumbnailUrl(id: string): string {
-    return `${this.base}/thumbnails/${encodeURIComponent(id)}?token=${encodeURIComponent(this.connection.token)}`
+  /**
+   * `<img>` から読む用のURL。ヘッダーを付けられないのでトークンをクエリに付ける。
+   *
+   * `version` は同期でサムネイルが作り直されたときに上げる。URLが同じだと、
+   * `<img>` はキャッシュの古い画像を出し続ける。
+   */
+  thumbnailUrl(id: string, version = 0): string {
+    const url = `${this.base}/thumbnails/${encodeURIComponent(id)}?token=${encodeURIComponent(this.connection.token)}`
+    return version === 0 ? url : `${url}&v=${String(version)}`
   }
 }
 

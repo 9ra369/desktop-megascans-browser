@@ -22,12 +22,16 @@ def make_thumbnail(preview_path: Path | str, size: int = THUMBNAIL_SIZE) -> byte
     """プレビュー画像からPNGのサムネイルを作る。作れなければ ``None``。
 
     元の画像より大きくはしない。Downloaded配下へは書き込まない。
+
+    アルファは残す。3d・3dplantのプレビューは透過部分の下に背景やレンダリングの
+    残りの色が入っていて、RGBにするとそれが見えてしまう。縮小はPillowが
+    乗算済みアルファで行うので、縁に透過部分の色がにじまない。
     """
     path = Path(preview_path)
     try:
         with Image.open(path) as image:
             image.load()
-            thumbnail = image.convert("RGB")
+            thumbnail = image.convert("RGBA")
             thumbnail.thumbnail((size, size), Image.Resampling.LANCZOS)
             buffer = BytesIO()
             thumbnail.save(buffer, format="PNG", optimize=True)

@@ -41,7 +41,7 @@ function createWindow(): BrowserWindow {
     height: 900,
     minWidth: 900,
     minHeight: 600,
-    backgroundColor: '#14161a',
+    backgroundColor: '#1b1b1b',
     show: false,
     title: 'Megascans Browser',
     webPreferences: {

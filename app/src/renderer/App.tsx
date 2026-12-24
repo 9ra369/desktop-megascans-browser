@@ -6,6 +6,7 @@ import { AssetGrid } from './components/AssetGrid'
 import { CategoryPanel } from './components/CategoryPanel'
 import { DetailPanel } from './components/DetailPanel'
 import { SetupScreen } from './components/SetupScreen'
+import { BrandIcon, RefreshIcon, SearchIcon } from './components/icons'
 import { syncLabel } from './syncLabel'
 
 /** 検索の打鍵をまとめる待ち時間。 */
@@ -34,6 +35,8 @@ export function App(): React.JSX.Element {
   const [detail, setDetail] = useState<AssetDetail | null>(null)
   const [sync, setSync] = useState<SyncStatus | null>(null)
   const [listError, setListError] = useState<string | null>(null)
+  /** 同期でアセットが追加・更新されるたびに上げ、サムネイルを読み直させる。 */
+  const [thumbnailVersion, setThumbnailVersion] = useState(0)
 
   const syncedOnce = useRef(false)
 
@@ -127,6 +130,9 @@ export function App(): React.JSX.Element {
         const next = await client.getSyncStatus()
         setSync(next)
         if (!next.running) {
+          if (next.added + next.updated > 0) {
+            setThumbnailVersion((version) => version + 1)
+          }
           await reload()
         }
       })()
@@ -198,64 +204,92 @@ export function App(): React.JSX.Element {
 
   return (
     <div className="app">
-      <header className="toolbar">
-        <h1 className="toolbar__title">Megascans Browser</h1>
-        <input
-          className="toolbar__search"
-          type="search"
-          placeholder="Search by name, tag or category"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          aria-label="Search"
-        />
-        <select
-          value={assetType}
-          onChange={(event) => setAssetType(event.target.value)}
-          aria-label="Type"
-        >
-          <option value="">All types</option>
-          {ASSET_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {type}
-            </option>
-          ))}
-        </select>
-        <button type="button" onClick={() => void startSync()} disabled={sync?.running === true}>
-          Rescan
-        </button>
-        <span className="toolbar__status">{syncLabel(sync, total)}</span>
-      </header>
-
-      <div className={`app__body${detail === null ? '' : ' app__body--with-detail'}`}>
+      <aside className="sidebar">
+        <h1 className="brand">
+          <span className="brand__mark">
+            <BrandIcon size={18} />
+          </span>
+          <span className="brand__name">
+            Megascans
+            <br />
+            Browser
+          </span>
+        </h1>
         <CategoryPanel
           items={categories}
           total={total}
           selected={category}
           onSelect={setCategory}
         />
-        <main style={{ minHeight: 0, display: 'grid', gridTemplateRows: 'auto 1fr' }}>
-          {listError === null ? null : <p className="error" style={{ margin: '8px 14px' }}>{listError}</p>}
-          {sync?.state === 'error' && sync.error !== null ? (
-            <p className="error" style={{ margin: '8px 14px' }}>
-              Sync failed: {sync.error}
-            </p>
-          ) : null}
-          <AssetGrid
-            items={assets}
-            selectedId={selectedId}
-            thumbnailUrl={(id) => client.thumbnailUrl(id)}
-            onSelect={setSelectedId}
-            onOpenFolder={openFolder}
-          />
-        </main>
-        {detail === null ? null : (
-          <DetailPanel
-            asset={detail}
-            thumbnailUrl={(id) => client.thumbnailUrl(id)}
-            onOpenFolder={openFolder}
-            onClose={() => setSelectedId(null)}
-          />
-        )}
+      </aside>
+
+      <div className="workspace">
+        <header className="topbar">
+          <label className="search">
+            <SearchIcon size={16} />
+            <input
+              className="search__input"
+              type="search"
+              placeholder="Search by name, tag or category"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              aria-label="Search"
+            />
+          </label>
+          <button
+            type="button"
+            className={`icon-button${sync?.running === true ? ' icon-button--spinning' : ''}`}
+            onClick={() => void startSync()}
+            disabled={sync?.running === true}
+            aria-label="Rescan"
+            title="Rescan"
+          >
+            <RefreshIcon size={18} />
+          </button>
+        </header>
+
+        <div className="filters">
+          <select
+            className="filter"
+            value={assetType}
+            onChange={(event) => setAssetType(event.target.value)}
+            aria-label="Type"
+          >
+            <option value="">All Types</option>
+            {ASSET_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
+            ))}
+          </select>
+          <span className="filters__status">{syncLabel(sync, total)}</span>
+        </div>
+
+        <div className={`workspace__body${detail === null ? '' : ' workspace__body--with-detail'}`}>
+          <main style={{ minHeight: 0, display: 'grid', gridTemplateRows: 'auto 1fr' }}>
+            {listError === null ? null : <p className="error" style={{ margin: '8px 14px' }}>{listError}</p>}
+            {sync?.state === 'error' && sync.error !== null ? (
+              <p className="error" style={{ margin: '8px 14px' }}>
+                Sync failed: {sync.error}
+              </p>
+            ) : null}
+            <AssetGrid
+              items={assets}
+              selectedId={selectedId}
+              thumbnailUrl={(id) => client.thumbnailUrl(id, thumbnailVersion)}
+              onSelect={setSelectedId}
+              onOpenFolder={openFolder}
+            />
+          </main>
+          {detail === null ? null : (
+            <DetailPanel
+              asset={detail}
+              thumbnailUrl={(id) => client.thumbnailUrl(id, thumbnailVersion)}
+              onOpenFolder={openFolder}
+              onClose={() => setSelectedId(null)}
+            />
+          )}
+        </div>
       </div>
     </div>
   )

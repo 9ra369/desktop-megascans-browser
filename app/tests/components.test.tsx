@@ -83,6 +83,52 @@ describe('AssetGrid', () => {
     expect((placeholder as HTMLElement).style.background).toContain('rgb(17, 34, 51)')
   })
 
+  it('splits the assets into a section per type, in a fixed order', () => {
+    render(
+      <AssetGrid
+        items={[
+          asset({ id: 's1', name: 'Concrete', type: 'surface' }),
+          asset({ id: 'p1', name: 'Dragon Tree', type: '3dplant' }),
+          asset({ id: 'd1', name: 'Pallet', type: '3d' }),
+          asset({ id: 's2', name: 'Pavement', type: 'surface' }),
+        ]}
+        selectedId={null}
+        thumbnailUrl={thumbnailUrl}
+        onSelect={vi.fn()}
+        onOpenFolder={vi.fn()}
+      />,
+    )
+
+    const sections = [...document.querySelectorAll('section')]
+    expect(sections.map((section) => section.className)).toEqual([
+      'grid__section grid__section--3d',
+      'grid__section grid__section--3dplant',
+      'grid__section grid__section--surface',
+    ])
+    expect(sections.map((section) => section.querySelector('h2')?.textContent)).toEqual([
+      '3D Assets1',
+      '3D Plants1',
+      'Surfaces2',
+    ])
+    const surface = sections[2] as HTMLElement
+    const surfaceNames = [...surface.querySelectorAll('.card__name')].map((n) => n.textContent)
+    expect(surfaceNames).toEqual(['Concrete', 'Pavement'])
+  })
+
+  it('leaves out types with no assets', () => {
+    render(
+      <AssetGrid
+        items={[asset({ type: '3d' })]}
+        selectedId={null}
+        thumbnailUrl={thumbnailUrl}
+        onSelect={vi.fn()}
+        onOpenFolder={vi.fn()}
+      />,
+    )
+
+    expect(document.querySelectorAll('section')).toHaveLength(1)
+  })
+
   it('says so when nothing matches', () => {
     render(
       <AssetGrid
@@ -132,7 +178,7 @@ describe('CategoryPanel', () => {
 
     expect(screen.getByText('All')).toBeDefined()
     expect(screen.getByText('37')).toBeDefined()
-    expect(screen.getByText('surface')).toBeDefined()
+    expect(screen.getByText('Surfaces')).toBeDefined()
     expect(screen.getByText('concrete')).toBeDefined()
   })
 
@@ -146,7 +192,7 @@ describe('CategoryPanel', () => {
         onSelect={onSelect}
       />,
     )
-    screen.getByText('surface').click()
+    screen.getByText('Surfaces').click()
     expect(onSelect).toHaveBeenCalledWith('surface')
 
     cleanup()
@@ -158,7 +204,7 @@ describe('CategoryPanel', () => {
         onSelect={onSelect}
       />,
     )
-    screen.getByText('surface').click()
+    screen.getByText('Surfaces').click()
     expect(onSelect).toHaveBeenCalledWith(null)
   })
 })
@@ -285,5 +331,30 @@ describe('DetailPanel', () => {
 
     expect(document.querySelector('img')).toBeNull()
     expect(screen.getByText('no preview')).toBeDefined()
+  })
+
+  it('tries the thumbnail again when its url changes', () => {
+    const { rerender } = render(
+      <DetailPanel
+        asset={detail}
+        thumbnailUrl={thumbnailUrl}
+        onOpenFolder={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    )
+    fireEvent.error(document.querySelector('img') as HTMLImageElement)
+
+    rerender(
+      <DetailPanel
+        asset={detail}
+        thumbnailUrl={(id) => `${thumbnailUrl(id)}&v=1`}
+        onOpenFolder={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    )
+
+    expect(document.querySelector('img')?.getAttribute('src')).toBe(
+      'http://127.0.0.1:1/thumbnails/wlrvaf3?token=t&v=1',
+    )
   })
 })

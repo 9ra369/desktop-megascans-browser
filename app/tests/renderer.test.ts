@@ -81,6 +81,13 @@ describe('ApiClient', () => {
     )
   })
 
+  it('changes the thumbnail url when the version goes up', () => {
+    expect(client.thumbnailUrl('wlrvaf3', 2)).toBe(
+      'http://127.0.0.1:51234/thumbnails/wlrvaf3?token=a%20token&v=2',
+    )
+    expect(client.thumbnailUrl('wlrvaf3', 2)).not.toBe(client.thumbnailUrl('wlrvaf3', 3))
+  })
+
   it('escapes the asset id in the thumbnail url', () => {
     expect(client.thumbnailUrl('a/b')).toContain('/thumbnails/a%2Fb')
   })
